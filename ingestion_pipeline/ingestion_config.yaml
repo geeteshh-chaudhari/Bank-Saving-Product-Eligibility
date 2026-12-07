@@ -1,0 +1,73 @@
+async_config:
+  queue_size: 10
+  semaphore: 1
+
+ingestion:
+  sources:
+    savings_documents:
+      type: LocalStorage
+      directory_path: ./Dummy_Savings_Account_RAG_Documents
+      file_extensions: [".docx"]
+      include_subdirectories: true
+      exclude_paths: ["18 - Regular Savings Account.docx"]
+      batch_size: 1
+
+parser:
+  batch_size: 1
+  max_workers: 1
+  max_tasks_per_child: 50
+  enable_partitioning: false
+  normalize: null
+  contextual_embedding: null
+  parsers_config:
+    bank_docx:
+      fictional_marker_style: Subtitle
+      fictional_marker: Fictional dummy data for RAG testing
+      ignored_styles: [Title, Subtitle]
+      section_heading_style: Heading 1
+      subsection_heading_style: Heading 2
+      initial_section_title: Eligibility
+      table_cell_separator: " | "
+
+chunking:
+  batch_size: 1
+  max_workers: 1
+  max_tasks_per_child: 50
+  strategies:
+    text:
+      type: recursive
+      chunk_size: 800
+      chunk_overlap: 100
+      embeddings: {}
+      semantic_config: {}
+      separators: ["\n\n", "\n", " ", ""]
+    table:
+      type: table
+      max_rows_per_chunk: 10
+    image: null
+
+indexer:
+  embeddings: {}
+  vector_store: local_database
+  batch_size: 8
+  vector_precision: float32
+
+logging:
+  level: WARNING
+  console_logging: true
+  file_logging: false
+
+databases:
+  local_database:
+    user: BANK_PRODUCT_ELIGIBILITY
+    embeddings_table_name: BANK_PRODUCT_EMBEDDINGS
+    dsn: localhost:1521/FREEPDB1
+    dsn_env: IAT_BANK_DSN
+    password_env: IAT_BANK_PASSWORD
+
+embeddings:
+  model: qwen3-embedding:0.6b
+  base_url: http://localhost:11434
+  base_url_env: OLLAMA_URL
+  dimensions: 1024
+  timeout_seconds: 300

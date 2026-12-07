@@ -1,0 +1,127 @@
+chain_type: LANG_GRAPH_V2
+
+llms:
+  local_model:
+    llm_type: BYO_LLM
+    provider: ollama
+    model: qwen3:4b
+    endpoint: http://localhost:11434
+    model_kwargs:
+      temperature: 0.2
+      top_p: 0.8
+      seed: 42
+      max_tokens: 512
+      reasoning: false
+      client_kwargs: {timeout: 240}
+
+prompts:
+  bank_prompt:
+    prompt_type: PIPELINE_PROMPT
+    prompt_order: [INSTRUCTIONS]
+    prompt_snippets:
+      INSTRUCTIONS: |
+        Classify the employee's last message for a fictional savings-account assistant.
+        Return JSON with action, requirements, and product_names. For compare, fill
+        requirements with every fact stated in the last message. An empty object is
+        only appropriate when the employee states no new facts. Use product_names
+        null if the last message does not change product scope.
+
+        Example employee: "Compare Savings Mini only. The applicant is a 30-year-old
+        resident individual, sole holder, full KYC. Rural branch. Maximum opening
+        deposit INR 500. Can maintain INR 500 average. Needs mobile banking."
+        Example JSON:
+        {{"action":"compare","requirements":{{"applicant_type":"individual","age":30,
+        "resident":true,"holders":1,"kyc":"full","branch":"rural","opening_budget":500,
+        "balance_budget":500,"required_facilities":["mobile_banking"]}},
+        "product_names":["Savings Mini"]}}
+
+        Example follow-up: "They have no other savings account at this bank."
+        Example JSON: {{"action":"compare","requirements":{{"has_other_savings":false}},
+        "product_names":null}}
+
+        Actions:
+        - compare: a comparison, eligibility question about a customer, or any new
+          customer fact, including a short follow-up like "urban". Extract only facts
+          explicitly stated in the current message. Omit unknown or unchanged fields.
+        - search: a question about published product terms without a customer-specific
+          fit decision. Use query for a concise document search.
+        - clarify: a greeting or general request for help with no facts or product question.
+
+        For compare, include product_names only for explicitly selected products.
+        Use an empty product_names list if the employee asks to compare all products.
+        A sole account has holders 1. A guardian is not a joint holder.
+        A zero opening deposit maps to opening_budget 0. If the customer explicitly
+        requires a strict zero average balance, set zero_balance_only true as well.
+        Full stated KYC maps to full. Missing accepted identity/address KYC maps to incomplete.
+        For balance fields use INR as an integer. Interpret lakh as 100000.
+        Use zero only when stated, including fd_amount zero if the employee declines a fixed deposit.
+        Use at_least_one_year_one_day for an explicitly stated term of one year and one day
+        or longer. One year alone maps to at_least_one_year.
+        Residency and nationality are separate facts. Do not infer a nationality from residency.
+        List must-have facilities using the schema enum. Put unmatched terms in
+        other_required_facilities. Use an empty list if there are explicitly no required facilities.
+        Only set replace_facilities when earlier requirements are explicitly removed or replaced.
+        Never create names, identification numbers, or facts that the employee did not supply.
+
+        Valid requirement fields:
+        {field_guide}
+
+        Known facts, for interpreting follow-ups only:
+        {known_profile}
+
+        Previous follow-up questions:
+        {follow_up}
+
+        Employee's last message:
+        {message}
+
+lambdas:
+  decode_request:
+    name: decode_request
+    description: Validate the model output against the bank request schema.
+    lambda_class: agent_pipeline.bank_tools.DecodeRequest
+    lambda_schema: {members_annotations: {}}
+  route_request:
+    name: route_request
+    description: Route the validated intent to a bank tool.
+    lambda_class: agent_pipeline.bank_tools.RouteRequest
+    lambda_schema: {members_annotations: {}}
+    is_conditional: true
+    conditional_mapping:
+      compare: compare_savings_accounts
+      search: search_product_documents
+      clarify: end
+  compare_savings_accounts:
+    name: compare_savings_accounts
+    description: Compare the fictional accounts against the stated customer facts.
+    lambda_class: agent_pipeline.bank_tools.CompareSavingsAccounts
+    lambda_schema: {members_annotations: {}}
+  search_product_documents:
+    name: search_product_documents
+    description: Retrieve source passages for an informational product question.
+    lambda_class: agent_pipeline.bank_tools.SearchProductDocuments
+    lambda_schema: {members_annotations: {}}
+
+graphs:
+  eligibility_graph:
+    primary:
+      start: [bank_prompt]
+      bank_prompt: [local_model]
+      local_model: [decode_request]
+      decode_request: [route_request]
+      compare_savings_accounts: [end]
+      search_product_documents: [end]
+
+graph_states:
+  eligibility_graph:
+    primary:
+      name: BankTurn
+      members_annotations:
+        message: str
+        known_profile: str
+        field_guide: str
+        follow_up: str
+        prompt: str
+        output: typing.Any
+        intent: dict
+        tool_status: str

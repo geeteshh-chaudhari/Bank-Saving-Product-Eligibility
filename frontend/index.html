@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Savings account comparison</title>
+  <style>
+    :root { color-scheme: light; font-family: "Segoe UI", system-ui, sans-serif; background: #f2f5f3; color: #162820; }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    .shell { max-width: 1140px; margin: auto; padding: 44px 24px; }
+    header { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 28px; }
+    h1 { font-size: clamp(1.7rem, 4vw, 2.7rem); letter-spacing: -.04em; margin: 0 0 6px; }
+    header p, aside p { color: #41574a; margin: 0; }
+    .layout { display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: 20px; align-items: start; }
+    main, aside { background: #fff; border: 1px solid #dbe5dd; border-radius: 14px; }
+    aside { padding: 18px; }
+    aside h2 { margin: 0 0 12px; font-size: 1rem; }
+    .example { width: 100%; display: block; margin-top: 8px; text-align: left; }
+    button { font: inherit; cursor: pointer; border: 1px solid #adc3b6; padding: 9px 13px; border-radius: 8px; background: white; color: #143e2e; font-weight: 600; }
+    button:hover { background: #edf5ef; }
+    button:disabled { cursor: wait; opacity: .66; }
+    :focus-visible { outline: 3px solid #357357; outline-offset: 3px; }
+    .log { height: clamp(320px, 55vh, 620px); overflow-y: auto; padding: 18px; }
+    .message { max-width: 94%; border-radius: 10px; padding: 12px 14px; margin-bottom: 14px; background: #eff5f0; overflow-wrap: anywhere; }
+    .message.user { margin-left: auto; background: #dcece0; }
+    .message strong { display: block; font-size: .8rem; margin-bottom: 6px; color: #245342; }
+    .message p { white-space: pre-wrap; margin: 0; line-height: 1.55; }
+    .citation { color: #174934; background: #dcece0; border-radius: 4px; padding: 1px 4px; font-weight: 600; text-underline-offset: 2px; }
+    .result { display: grid; gap: 12px; }
+    .message.assistant:has(.result) { max-width: 100%; }
+    .result h2, .result h3, .result h4 { margin: 0; line-height: 1.3; }
+    .result h2 { font-size: 1.15rem; }
+    .result h3 { font-size: 1rem; }
+    .result h4 { font-size: .94rem; }
+    .result ul, .result ol { margin: .4rem 0 0; padding-left: 1.2rem; }
+    .result li + li { margin-top: .35rem; }
+    .result .overview, .result .product, .result .follow-up, .result .passage { background: #fff; border: 1px solid #dbe5dd; border-radius: 8px; padding: 12px; }
+    .result .overview { display: grid; gap: 7px; }
+    .result .counts { display: flex; flex-wrap: wrap; gap: 6px 16px; list-style: none; padding: 0; margin: 0; font-size: .89rem; }
+    .result .counts li { margin: 0; font-weight: 600; }
+    .result .group > summary, .result .product > summary, .result .profile > summary { cursor: pointer; font-weight: 600; }
+    .result .group > summary { padding: 4px 0; }
+    .result .product { margin-top: 7px; }
+    .result .product-body { display: grid; gap: 12px; margin-top: 10px; }
+    .result .preview { display: block; }
+    .result .product[open] .preview { display: none; }
+    .result .preview, .result .check-question, .result .source-sections { color: #41574a; font-size: .88rem; }
+    .result .check-question { display: block; margin-top: 2px; }
+    .result .unmet { color: #873722; }
+    .result .pending { color: #735319; }
+    .result .met { color: #245342; }
+    .result .follow-up { border-left: 4px solid #507f64; }
+    .result .profile dl { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 4px 8px; margin: 8px 0 0; font-size: .9rem; }
+    .result .profile dt { color: #41574a; }
+    .result .profile dd { margin: 0; font-weight: 500; }
+    .result .passage p { margin: .45rem 0; }
+    form { display: grid; grid-template-columns: 1fr auto; gap: 10px; padding: 16px; border-top: 1px solid #dbe5dd; }
+    label, #status { grid-column: 1 / -1; font-size: .88rem; }
+    #status { color: #41574a; min-height: 1.15em; margin: 0; }
+    textarea { width: 100%; resize: vertical; min-height: 66px; font: inherit; border: 1px solid #adc3b6; border-radius: 8px; padding: 9px; }
+    .send { background: #174934; border-color: #174934; color: white; align-self: end; }
+    .send:hover { background: #226246; }
+    @media (max-width: 740px) {
+      .shell { padding: 22px 12px; }
+      .layout { grid-template-columns: 1fr; }
+      .log { height: 50vh; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header>
+      <div><h1>Savings account comparison</h1><p>Compare fictional products and customer profiles.</p></div>
+      <button type="button" id="reset">New comparison</button>
+    </header>
+    <div class="layout">
+      <main aria-label="Comparison conversation">
+        <div class="log" id="log" role="log" aria-live="polite" aria-label="Messages"></div>
+        <form>
+          <label for="message">Customer requirements or product question</label>
+          <textarea id="message" maxlength="4000" required></textarea>
+          <button class="send" type="submit">Send</button>
+          <p id="status" role="status"></p>
+        </form>
+      </main>
+      <aside>
+        <h2>Try a fictional profile</h2>
+        <button type="button" class="example" data-profile="basic">Zero-balance personal account</button>
+        <button type="button" class="example" data-profile="senior">Senior account with doorstep service</button>
+        <button type="button" class="example" data-profile="child">Child account with a debit card</button>
+      </aside>
+    </div>
+  </div>
+  <script>
+    const intro = "Who is the applicant and what account do they need? Tell me the applicant type and age if applicable, plus any balance limits and must-have facilities.";
+    const profiles = {
+      basic: "Compare all products for a fictional 32-year-old resident individual. Sole holder, full KYC, urban branch, zero opening deposit and strict zero ongoing average balance. Debit card required. No other savings account at this bank and no home loan at this bank.",
+      senior: "Compare Senior Citizens Account and Speciale Senior Citizen for a fictional 68-year-old resident individual. Sole account, full KYC, opening budget INR 5000, can maintain INR 3000 average, no linked fixed deposit, wants doorstep service.",
+      child: "Compare Kids Advantage Account and Super Kids Account for a fictional resident child aged 9, sole holder. An adult legal guardian with a verified savings account can provide age and relationship evidence, and consents to a debit card. Opening budget INR 5000, average balance budget INR 2000, can fund INR 500 monthly for a year, and declines a linked fixed deposit. A child debit card is required."
+    };
+    const form = document.querySelector("form");
+    const input = document.querySelector("#message");
+    const log = document.querySelector("#log");
+    const reset = document.querySelector("#reset");
+    const status = document.querySelector("#status");
+    const send = document.querySelector(".send");
+    let conversationId = null;
+    let pending = false;
+
+    const outcomes = [
+      ["MATCH", "Matches", "met"],
+      ["NEEDS_INFO", "Need more information", "pending"],
+      ["NO_MATCH", "Do not match", "unmet"],
+      ["SOURCE_REVIEW", "Source needs review", "pending"]
+    ];
+    const checkGroups = [
+      ["FAIL", "Unmet requirements", "unmet"],
+      ["NEEDS_INFO", "Needs confirmation", "pending"],
+      ["PASS", "Requirements met", "met"]
+    ];
+
+    // Creates a UI element and sets its text and optional CSS class.
+    function responseElement(tag, text, className) {
+      const element = document.createElement(tag);
+      if (text) element.textContent = text;
+      if (className) element.className = className;
+      return element;
+    }
+
+    // Builds a link that opens the cited product sections in a new browser tab.
+    function citationLink(source, label) {
+      const link = responseElement("a", label, "citation");
+      const query = new URLSearchParams();
+      for (const section of source.sections ?? []) query.append("section", section);
+      const search = query.toString();
+      link.href = "/sources/" + encodeURIComponent(source.document_id) + (search ? "?" + search : "");
+      link.target = "_blank";
+      link.rel = "noopener";
+      return link;
+    }
+
+    // Replaces known bracketed citation labels with links while preserving the surrounding answer
+    // text.
+    function appendCitations(content, text, citations) {
+      // Look up links by the same label the assistant uses in the text answer.
+      const sources = new Map(citations.map(item => [item.label, item]));
+      let offset = 0;
+      for (const match of text.matchAll(/\[([^\]\n]+)\]/g)) {
+        const source = sources.get(match[1]);
+        if (!source) continue;
+        content.append(document.createTextNode(text.slice(offset, match.index)));
+        content.append(citationLink(source, match[0]));
+        offset = match.index + match[0].length;
+      }
+      content.append(document.createTextNode(text.slice(offset)));
+    }
+
+    // Displays the customer facts used for the comparison in an expandable list.
+    function renderFacts(facts) {
+      const details = responseElement("details", null, "profile");
+      details.append(responseElement("summary", "Customer requirements (" + facts.length + ")"));
+      const list = responseElement("dl");
+      for (const fact of facts) {
+        list.append(responseElement("dt", fact.label), responseElement("dd", fact.value));
+      }
+      details.append(list);
+      return details;
+    }
+
+    // Builds one product card with check results, follow-up questions, notices, and its source
+    // link.
+    function renderProduct(product, source, expanded) {
+      const card = responseElement("details", null, "product");
+      card.open = expanded;
+      const summary = responseElement("summary", product.name);
+      // Preview a failed check first, or a missing fact when all known checks pass.
+      const firstIssue = product.checks.find(check => check.status === "FAIL")
+        ?? product.checks.find(check => check.status === "NEEDS_INFO");
+      if (firstIssue) summary.append(responseElement("span", firstIssue.reason, "preview"));
+      card.append(summary);
+
+      const body = responseElement("div", null, "product-body");
+      for (const [status, label, style] of checkGroups) {
+        // Show only the checks for the current status group.
+        const checks = product.checks.filter(check => check.status === status);
+        if (!checks.length) continue;
+        const section = responseElement("div");
+        const list = responseElement("ul");
+        for (const check of checks) {
+          const item = responseElement("li", check.reason);
+          if (status === "NEEDS_INFO" && check.question) {
+            item.append(responseElement("span", check.question, "check-question"));
+          }
+          list.append(item);
+        }
+        section.append(responseElement("h4", label, style), list);
+        body.append(section);
+      }
+      if (product.notices.length) {
+        const section = responseElement("div");
+        const list = responseElement("ul");
+        // Give each product notice its own list item.
+        list.append(...product.notices.map(notice => responseElement("li", notice)));
+        section.append(responseElement("h4", "Product conditions"), list);
+        body.append(section);
+      }
+      if (source) {
+        const section = responseElement("div");
+        section.append(
+          responseElement("h4", "Source"),
+          citationLink(source, product.filename),
+          responseElement("div", source.sections.join(" · "), "source-sections")
+        );
+        body.append(section);
+      }
+      card.append(body);
+      return card;
+    }
+
+    // Shows comparison totals, the customer profile, follow-up questions, and products grouped by
+    // outcome.
+    function renderComparison(result) {
+      const report = result.comparison;
+      const content = responseElement("div", null, "result");
+      const overview = responseElement("section", null, "overview");
+      overview.append(responseElement("h2", "Comparison summary"));
+      const counts = responseElement("ul", null, "counts");
+      // Collect the products for each outcome so the counts and cards use the same groups.
+      const groups = outcomes.map(([status, label, style]) => ({
+        status, label, style, products: report.products.filter(product => product.status === status)
+      }));
+      for (const group of groups) {
+        counts.append(responseElement("li", group.label + " " + group.products.length, group.style));
+      }
+      overview.append(counts, renderFacts(result.profile_details));
+      content.append(overview);
+
+      if (report.questions.length) {
+        const followUp = responseElement("section", null, "follow-up");
+        const questions = responseElement("ol");
+        // Place each follow-up question in its own numbered item.
+        questions.append(...report.questions.map(question => responseElement("li", question)));
+        followUp.append(responseElement("h3", "Follow-up questions"), questions);
+        content.append(followUp);
+      }
+
+      // Match product cards to their citation details by document ID.
+      const sources = new Map(result.citations.map(source => [source.document_id, source]));
+      for (const group of groups) {
+        if (!group.products.length) continue;
+        const section = responseElement("details", null, "group");
+        section.open = group.status !== "NO_MATCH" || group.products.length <= 3;
+        section.append(responseElement("summary", group.label + " (" + group.products.length + ")", group.style));
+        for (const product of group.products) {
+          section.append(renderProduct(
+            product, sources.get(product.id),
+            group.status === "MATCH" || group.products.length === 1
+          ));
+        }
+        content.append(section);
+      }
+      return content;
+    }
+
+    // Displays the cited passages from a product-document search.
+    function renderEvidence(result) {
+      const content = responseElement("div", null, "result");
+      content.append(responseElement("h2", "Relevant source passages"));
+      for (const [index, source] of result.citations.entries()) {
+        const passage = result.evidence[index];
+        const section = responseElement("section", null, "passage");
+        section.append(
+          responseElement("h3", passage.section_title),
+          responseElement("p", passage.text),
+          citationLink(source, source.label)
+        );
+        content.append(section);
+      }
+      return content;
+    }
+
+    // Chooses a comparison view, a search evidence view, or a text answer with links.
+    function renderAnswer(result) {
+      if (result.comparison?.products.length && result.profile_details?.length) {
+        return renderComparison(result);
+      }
+      if (result.evidence?.length && result.citations?.length) {
+        return renderEvidence(result);
+      }
+      const content = responseElement("p");
+      appendCitations(content, result.answer, result.citations ?? []);
+      return content;
+    }
+
+    // Adds a user or assistant message to the conversation and scrolls to it.
+    function appendMessage(role, content) {
+      const message = responseElement("article", null, "message " + role);
+      const author = responseElement("strong", role === "user" ? "You" : "Assistant");
+      message.append(author, typeof content === "string" ? responseElement("p", content) : content);
+      log.append(message);
+      log.scrollTop += message.getBoundingClientRect().top - log.getBoundingClientRect().top - 18;
+    }
+
+    // Sends the message and conversation ID to the chat API and displays the returned result.
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const message = input.value.trim();
+      if (!message || pending) return;
+      pending = true;
+      send.disabled = reset.disabled = true;
+      appendMessage("user", message);
+      input.value = "";
+      status.textContent = "Checking requirements…";
+      try {
+        const response = await fetch("/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ message, conversation_id: conversationId })
+        });
+        const result = await response.json();
+        if (!response.ok) throw new Error(typeof result.detail === "string" ? result.detail : "The service could not accept this request.");
+        conversationId = result.conversation_id;
+        appendMessage("assistant", renderAnswer(result));
+        if (result.status === "ERROR") input.value = message;
+      } catch (error) {
+        appendMessage("assistant", error.message);
+        input.value = message;
+      } finally {
+        pending = false;
+        send.disabled = reset.disabled = false;
+        status.textContent = "";
+        input.focus();
+      }
+    });
+
+    // Clears the conversation ID and restores the opening prompt for a new comparison.
+    reset.addEventListener("click", () => {
+      conversationId = null;
+      log.replaceChildren();
+      input.value = "";
+      appendMessage("assistant", intro);
+      input.focus();
+    });
+
+    // Connects each fictional profile button to the message form.
+    document.querySelectorAll(".example").forEach((button) => {
+      // Fills the message box with the selected example so the employee can review it before
+      // sending.
+      button.addEventListener("click", () => {
+        input.value = profiles[button.dataset.profile];
+        input.focus();
+      });
+    });
+    appendMessage("assistant", intro);
+  </script>
+</body>
+</html>

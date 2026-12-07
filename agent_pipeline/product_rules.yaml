@@ -1,0 +1,334 @@
+# Reviewed rules for the fictional DOCX corpus. Amounts are INR.
+products:
+  SAVINGS_01:
+    types:
+    - individual
+    - huf
+    min_age: 18
+    max_holders: 3
+    opening: 30000
+    balance: 30000
+    period: monthly
+    fd:
+    - 180000
+    - one_year
+    sweep: true
+    notices:
+    - HUFs apply through an adult Karta with authorisation. Full identity, address and source-of-funds checks apply.
+  SAVINGS_02:
+    types:
+    - individual
+    min_age: 18
+    max_holders: 3
+    woman: true
+    opening:
+    - 6000
+    - 3000
+    balance:
+    - 6000
+    - 3000
+    period: monthly
+    fd:
+    - 60000
+    - one_year
+    sweep: true
+    notices:
+    - Full KYC and a source-of-funds declaration apply.
+  SAVINGS_03:
+    types:
+    - individual
+    min_age: 60
+    max_holders: 3
+    opening: 3000
+    balance: 3000
+    period: monthly
+    fd:
+    - 50000
+    - one_year
+    waive_fee_age: 80
+    sweep: true
+    doorstep: true
+    notices:
+    - Age evidence is required. Doorstep visits require booking and an address in the branch service area.
+  SAVINGS_04:
+    types:
+    - individual
+    max_age: 17
+    max_holders: 1
+    opening: 1500
+    balance: 1500
+    period: monthly
+    guardian_funding: 500
+    child_card_age: 10
+    notices:
+    - Guardian funding is required for one year. Child card use requires guardian consent and has guardian-set limits.
+      Cheques and digital banking are for guardian operation.
+  SAVINGS_05:
+    types:
+    - individual
+    min_age: 18
+    max_age: 27
+    max_holders: 2
+    opening: 2000
+    balance: 2000
+    period: monthly
+    notices:
+    - The monthly non-maintenance charge is waived for the first two calendar months. The account must transition
+      at age 28.
+  SAVINGS_06:
+    types:
+    - individual
+    min_age: 18
+    max_holders: 2
+    opening: 0
+    balance: 0
+    no_other_savings: true
+    sweep: false
+    notices:
+    - Four outward transactions per month are free. Further outward transactions cost ₹10 each.
+  SAVINGS_07:
+    types:
+    - individual
+    min_age: 18
+    max_holders: 1
+    opening: 0
+    balance: 0
+    small_kyc: true
+    no_other_accounts: true
+    cheque: false
+    internet: false
+    sweep: false
+    maximums:
+      peak_balance: 40000
+      yearly_credits: 90000
+      monthly_outflow: 8000
+    notices:
+    - Restricted mobile and phone banking. Limits are ₹40,000 balance, ₹90,000 financial-year credits and ₹8,000
+      monthly withdrawals and transfers. Four free outward transactions per month, then ₹5 each within the monetary
+      limits. Full KYC documents are due within 18 months.
+  SAVINGS_08:
+    types:
+    - individual
+    min_age: 18
+    max_holders: 2
+    opening:
+    - 1000
+    - 500
+    balance:
+    - 1000
+    - 500
+    period: monthly
+    sweep: false
+    notices:
+    - Debit-card annual fee is ₹150, subject to the documented balance waiver.
+  SAVINGS_09:
+    types:
+    - individual
+    - huf
+    min_age: 18
+    max_holders: 2
+    farming: true
+    opening: 1800
+    balance: 1800
+    period: half-yearly
+    fd:
+    - 20000
+    - half_year
+    notices:
+    - Agricultural activity or cultivation-rights evidence is required. A farming HUF applies through an adult Karta.
+      The linked deposit must be held throughout the assessment period.
+  SAVINGS_10:
+    types:
+    - individual
+    min_age: 18
+    max_holders: 1
+    gig_work: true
+    opening: 1000
+    balance:
+    - 12000
+    - 6000
+    period: quarterly
+    sweep: false
+    notices:
+    - Current independent-work evidence is required. The account supports the holder’s own receipts. The debit-card
+      fee is ₹250 annually, subject to the documented spend waiver.
+  SAVINGS_11:
+    types:
+    - family_group
+    min_age: 18
+    opening: 9000
+    balance: 45000
+    period: aggregate monthly
+    family: true
+    notices:
+    - Each newly opened additional member account needs ₹1,000. Grouping requires adult resident members with individually
+      verified accounts, a permitted relationship, and consent.
+  SAVINGS_12:
+    types:
+    - individual
+    min_age: 21
+    max_holders: 3
+    opening: 75000
+    balance: 75000
+    period: quarterly
+    fd:
+    - 350000
+    - one_year
+    sweep: true
+    lounge: true
+    notices:
+    - Full KYC and an income-source declaration are required. Domestic lounge entries depend on eligible debit-card
+      spending.
+  SAVINGS_13:
+    types:
+    - individual
+    min_age: 21
+    max_holders: 3
+    opening: 200000
+    balance: 200000
+    period: quarterly
+    fd:
+    - 700000
+    - one_year
+    platinum: true
+    sweep: true
+    lounge: true
+    notices:
+    - Income or relationship eligibility is separate from the balance test. Domestic lounge entries depend on eligible
+      debit-card spending.
+  SAVINGS_14:
+    types:
+    - individual
+    min_age: 18
+    opening: 0
+    balance: 0
+    home_loan: true
+    notices:
+    - The zero-balance arrangement depends on the active same-bank loan and mandate. An ₹8,000 monthly average applies
+      from the next calendar month after either ends.
+  SAVINGS_15:
+    types:
+    - individual
+    min_age: 60
+    max_holders: 3
+    opening: 60000
+    balance: 60000
+    period: quarterly
+    fd:
+    - 250000
+    - one_year
+    waive_fee_age: 80
+    sweep: true
+    doorstep: true
+    notices:
+    - Full KYC and age evidence are required. Doorstep visits require booking and an address in the branch service
+      area.
+  SAVINGS_16:
+    types:
+    - individual
+    max_age: 17
+    max_holders: 1
+    opening: 40000
+    balance: 40000
+    period: quarterly
+    fd:
+    - 150000
+    - one_year
+    guardian_funding: 1000
+    child_card_age: 8
+    sweep: true
+    notices:
+    - Guardian funding is required for one year. The linked deposit must be in the child’s name under guardian operation.
+      Cheques and digital banking are for guardian operation.
+  SAVINGS_17:
+    types:
+    - institution
+    opening: 0
+    balance: 0
+    institution: true
+    debit: false
+    notices:
+    - Institutional mobile banking is enquiry-only. Online payments use maker-checker approval. Payments above ₹50,000
+      require two registered signatories.
+  SAVINGS_18:
+    types:
+    - individual
+    - huf
+    min_age: 11
+    max_holders: 2
+    regular_savings: true
+    opening:
+      urban: 10000
+      semi_urban: 5000
+      rural: 2500
+    balance:
+      urban: 10000
+      semi_urban: 5000
+      rural: 2500
+    period:
+      urban: monthly
+      semi_urban: monthly
+      rural: quarterly
+    fd:
+      urban: [100000, one_year_one_day]
+      semi_urban: [50000, one_year_one_day]
+      rural: [25000, one_year_one_day]
+    sweep: true
+    notices:
+    - A linked fixed deposit substitutes for the average balance. The opening deposit still applies.
+    - Self-operated minor accounts may request a debit card. Locker requests depend on branch availability and separate rental terms.
+sources:
+  SAVINGS_01:
+    filename: 01 - SavingsMax Account.docx
+    fingerprint: d83137ee7c2f62a356c68c23ad81b4730daf29a9f61d7120341725ae82226d4c
+  SAVINGS_02:
+    filename: 02 - Women's Savings Account.docx
+    fingerprint: 1abad4b6427bc7d616ead598212a3450924b85d54d626b63a7e075e4d7a84438
+  SAVINGS_03:
+    filename: 03 - Senior Citizens Account.docx
+    fingerprint: b3480aa779e26c5cefc75ca64b17d55888eb25bdd16d6e7dfd3d6084a4aa0afa
+  SAVINGS_04:
+    filename: 04 - Kids Advantage Account.docx
+    fingerprint: 213815ba8a4e92249b3468fcd5d8972a10f9082a327522e4a7a9865e49625bba
+  SAVINGS_05:
+    filename: 05 - DigiSave Youth Account.docx
+    fingerprint: 3c28bbe387cfe92d1757d0991270593815591f9387d96d232681178a383817dc
+  SAVINGS_06:
+    filename: 06 - Basic Savings Bank Deposit Account (BSBDA).docx
+    fingerprint: a44da927a793480093eef14c816c918b5374e21f899d2ff718b4807aea8068ca
+  SAVINGS_07:
+    filename: 07 - BSBDA Small Account.docx
+    fingerprint: 5dc5f6e8765ee5e99761d7dbdbd1fbdf82d4ffa54105a9ba631b22065f86ae1a
+  SAVINGS_08:
+    filename: 08 - Savings Mini Account.docx
+    fingerprint: 2d3f26668c2986774a9a7c1230fa4b7c08c5dcb8499f49c7c9fa07caba1915fb
+  SAVINGS_09:
+    filename: 09 - Savings Farmers Account.docx
+    fingerprint: a50369eafe1f25f9a1bf9ad892e0143af90e577b8b4b1f9595f5ae936d17cc89
+  SAVINGS_10:
+    filename: 10 - GIGA Savings Account.docx
+    fingerprint: aec0f862c9ffa5c410a7263a8f5c66298784b79a71addc609fcb40bd2ea0b61a
+  SAVINGS_11:
+    filename: 11 - Family Savings Group.docx
+    fingerprint: d1c5d1ef1c205df267b40ba13400524643e76fb7ae9286f9a0ea20aa6d8e7ffa
+  SAVINGS_12:
+    filename: 12 - Speciale Gold.docx
+    fingerprint: db7a9fad04ffa723b91a3ef1a081f401ad849628cfebf32d074026d54cd62a53
+  SAVINGS_13:
+    filename: 13 - Speciale Platinum.docx
+    fingerprint: da9f9372553e8fea5a53fb91cca623b46063d1fcf415da37f2527b1eac476cce
+  SAVINGS_14:
+    filename: 14 - Speciale Activ.docx
+    fingerprint: 1970cebb1db031944e54382208eb08a5ee638856cae9f8c2edf3a43788f74674
+  SAVINGS_15:
+    filename: 15 - Speciale Senior Citizen.docx
+    fingerprint: fcf7ec4f577e7944d24d48459b1aff5fe0a2493d5b52df6a87f57c549e363ddf
+  SAVINGS_16:
+    filename: 16 - Super Kids Account.docx
+    fingerprint: 5824b5bab2ce7dc787f8f39c8f59767930ba3979739bba5421d6fbedfb338465
+  SAVINGS_17:
+    filename: 17 - Institutional Savings Account.docx
+    fingerprint: 37d1de0a3d4878016566ba0b396b79c259dc1da8971d71a5d0248488ee695b47
+  SAVINGS_18:
+    filename: 18 - Regular Savings Account.docx
+    fingerprint: 62b033c9d38fbee8bd230bf05e09a4559d8830d030481de76dee47fa6d2a2ea0
